@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Territorio Nómade: mapa histórico interactivo, desde los sumerios hasta la Alta Edad Media. Descubre imperios, concilios, edictos y tratados a medida que avanzas en el tiempo.">
+    <title>Territorio Nómade · Mapa histórico interactivo</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        html,body{height:100%;overflow:hidden}
+        :root{
+            --bg:#14100b;--bg2:#1e1811;--bg3:#2a2116;
+            --gold:#d4a843;--gold-light:#e8c878;
+            --text:#f0e9db;--muted:#a89a80;--border:rgba(212,168,67,.18)
+        }
+        body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;display:flex;flex-direction:column}
+        a{color:inherit}
+
+        header{background:var(--bg2);border-bottom:1px solid var(--border);padding:.9rem 1.8rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;z-index:700}
+        .nav-logo{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.3rem;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:.6rem;line-height:1.15}
+        .nav-logo i{color:var(--gold)}
+        .nav-logo small{display:block;font-family:'Inter',sans-serif;font-weight:400;font-size:.66rem;color:var(--muted);letter-spacing:.04em}
+        header nav ul{display:flex;gap:1.6rem;list-style:none;font-size:.85rem}
+        header nav a{color:var(--muted);text-decoration:none}
+        header nav a:hover{color:var(--gold-light)}
+
+        #appMain{flex:1;position:relative;overflow:hidden}
+        #mapa{position:absolute;inset:0}
+        .leaflet-tile-pane{filter:sepia(.45) contrast(1.05) brightness(.85) saturate(.6)}
+        .leaflet-div-icon{background:transparent;border:none}
+
+        .territorio-pin{display:flex;align-items:center;gap:.4rem;cursor:pointer}
+        .territorio-pin .dot{width:14px;height:14px;border-radius:50%;background:var(--gold);border:2px solid #fff;box-shadow:0 0 0 3px rgba(212,168,67,.35);flex-shrink:0}
+        .territorio-pin .label{background:rgba(20,16,11,.88);color:var(--gold-light);font-family:'Cormorant Garamond',serif;font-weight:600;font-size:.95rem;padding:.15rem .55rem;border-radius:6px;white-space:nowrap;border:1px solid var(--border)}
+        .evento-pin{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#14100b;font-size:.75rem;border:2px solid rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer}
+
+        .timeline-bar{position:absolute;left:0;right:0;bottom:0;z-index:500;background:linear-gradient(0deg,rgba(20,16,11,.97),rgba(20,16,11,.82));border-top:1px solid var(--border);padding:1rem 1.8rem 1.2rem;backdrop-filter:blur(6px)}
+        .timeline-top{display:flex;align-items:center;gap:1.1rem;margin-bottom:.5rem}
+        .play-btn{background:var(--gold);color:#1a1206;border:none;width:38px;height:38px;border-radius:50%;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.88rem}
+        .play-btn:hover{background:var(--gold-light)}
+        #timelineRange{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;background:var(--bg3);outline:none}
+        #timelineRange::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);border:2px solid #14100b;cursor:pointer;box-shadow:0 0 0 4px rgba(212,168,67,.25)}
+        #timelineRange::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);border:2px solid #14100b;cursor:pointer}
+        #anioLabel{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.35rem;color:var(--gold-light);min-width:120px;text-align:right;flex-shrink:0}
+        .eras-wrap{position:relative;height:1.3rem;margin-top:.4rem}
+        .era-tick{position:absolute;transform:translateX(-50%);font-size:.66rem;color:var(--muted);cursor:pointer;white-space:nowrap;font-family:'JetBrains Mono',monospace;letter-spacing:.02em;top:0}
+        .era-tick:hover{color:var(--gold-light)}
+        .timeline-hint{text-align:center;font-size:.7rem;color:var(--muted);margin-top:.7rem}
+
+        .panel-detalle{position:absolute;top:0;right:0;height:100%;width:400px;max-width:92vw;background:var(--bg2);border-left:1px solid var(--border);z-index:600;transform:translateX(100%);transition:transform .35s ease;padding:1.6rem;overflow-y:auto}
+        .panel-detalle.open{transform:translateX(0)}
+        .panel-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer}
+        .panel-close:hover{color:var(--text)}
+        .panel-tipo-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:#14100b;padding:.3rem .7rem;border-radius:999px;margin-bottom:1rem;margin-top:1.4rem}
+        .panel-detalle h2{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;margin-bottom:.4rem;line-height:1.25}
+        .panel-fecha{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--gold-light);margin-bottom:1.3rem}
+        #panelDesc{color:var(--muted);font-size:.95rem;line-height:1.75;margin-bottom:1.7rem}
+        .panel-wiki-link{display:inline-flex;align-items:center;gap:.5rem;color:var(--gold-light);text-decoration:none;font-size:.88rem;border:1px solid var(--border);padding:.7rem 1.1rem;border-radius:8px}
+        .panel-wiki-link:hover{border-color:var(--gold);background:rgba(212,168,67,.08)}
+
+        @media(max-width:720px){
+            header{padding:.8rem 1.2rem}
+            header nav ul{gap:1rem;font-size:.78rem}
+            .timeline-bar{padding:.9rem 1.1rem 1rem}
+            #anioLabel{min-width:90px;font-size:1.1rem}
+            .era-tick{display:none}
+            .panel-detalle{width:100%}
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="index.html" class="nav-logo">
+        <i class="fas fa-compass"></i>
+        <span>Territorio Nómade<small>Mapa histórico interactivo</small></span>
+    </a>
+    <nav>
+        <ul>
+            <li><a href="acerca-de.html">Acerca de</a></li>
+            <li><a href="privacidad.html">Privacidad</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main id="appMain">
+    <div id="mapa"></div>
+
+    <aside class="panel-detalle" id="panelDetalle">
+        <button class="panel-close" id="panelClose"><i class="fas fa-xmark"></i></button>
+        <span class="panel-tipo-badge" id="panelTipo"></span>
+        <h2 id="panelNombre"></h2>
+        <p class="panel-fecha" id="panelFecha"></p>
+        <p id="panelDesc"></p>
+        <a class="panel-wiki-link" id="panelWiki" href="#" target="_blank" rel="noopener">
+            <i class="fab fa-wikipedia-w"></i> Leer más en Wikipedia
+        </a>
+    </aside>
+
+    <div class="timeline-bar">
+        <div class="timeline-top">
+            <button class="play-btn" id="playBtn" title="Reproducir"><i class="fas fa-play"></i></button>
+            <input type="range" id="timelineRange" min="-3500" max="900" value="-3500" step="1">
+            <span id="anioLabel"></span>
+        </div>
+        <div class="eras-wrap" id="erasWrap"></div>
+        <p class="timeline-hint">Mové la línea de tiempo para descubrir imperios y hechos históricos. Hacé clic en cualquier punto del mapa para ver el detalle.</p>
+    </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="assets/js/eventos.js"></script>
+<script src="assets/js/app.js"></script>
+
+</body>
+</html>
