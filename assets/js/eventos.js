@@ -11,6 +11,15 @@
 // territorios son aproximaciones para el efecto visual del mapa, no fronteras históricas
 // precisas: ver acerca-de.html para el detalle de esta limitación.
 
+// ---- CATEGORÍAS: grandes períodos históricos, usados como navegación rápida en la línea
+// de tiempo (reemplazan a las eras finas anteriores, para que la barra no sea tan larga).
+const CATEGORIAS = [
+  { id: 'antiguedad', label: 'Antigüedad', inicio: -3500, fin: 475 },
+  { id: 'alta-edad-media', label: 'Alta Edad Media', inicio: 476, fin: 1000 },
+  { id: 'baja-edad-media', label: 'Baja Edad Media', inicio: 1001, fin: 1453 },
+  { id: 'renacimiento', label: 'Renacimiento', inicio: 1454, fin: 1600 },
+];
+
 // ---- TERRITORIOS: imperios y civilizaciones con un rango de años activos ----
 const TERRITORIOS = [
   {
@@ -96,9 +105,9 @@ const TERRITORIOS = [
   {
     id: 'imperio-bizantino',
     nombre: 'Imperio bizantino (Imperio romano de Oriente)',
-    inicio: 395, fin: null,
+    inicio: 395, fin: 1453,
     lat: 41.01, lng: 28.98, radioKm: 600,
-    descripcion: 'La mitad oriental del Imperio romano, con capital en Constantinopla, sobrevivió a la caída de Occidente y continuó existiendo durante casi mil años más.',
+    descripcion: 'La mitad oriental del Imperio romano, con capital en Constantinopla, sobrevivió a la caída de Occidente y continuó existiendo casi mil años más, hasta ser conquistado por los otomanos en 1453.',
     wiki: 'Imperio_bizantino',
   },
   {
@@ -108,6 +117,38 @@ const TERRITORIOS = [
     lat: 50.78, lng: 6.08, radioKm: 700,
     descripcion: 'Coronado emperador en el año 800, Carlomagno unificó buena parte de Europa occidental bajo un solo gobierno. El imperio se dividió entre sus nietos en 843.',
     wiki: 'Imperio_carolingio',
+  },
+  {
+    id: 'sacro-imperio',
+    nombre: 'Sacro Imperio Romano Germánico',
+    inicio: 962, fin: 1600,
+    lat: 50.10, lng: 10.40, radioKm: 550,
+    descripcion: 'Coronado Otón I por el papa en 962, el Sacro Imperio agrupó, bajo un título imperial electivo, a un mosaico de reinos y principados de Europa central que mantuvo su propia autonomía interna.',
+    wiki: 'Sacro_Imperio_Romano_Germánico',
+  },
+  {
+    id: 'corona-castilla',
+    nombre: 'Corona de Castilla',
+    inicio: 1230, fin: 1516,
+    lat: 40.40, lng: -3.70, radioKm: 350,
+    descripcion: 'Surgida de la unión definitiva de los reinos de Castilla y León, fue el más extenso de los reinos ibéricos. Se unió dinásticamente con la Corona de Aragón bajo los Reyes Católicos.',
+    wiki: 'Corona_de_Castilla',
+  },
+  {
+    id: 'corona-aragon',
+    nombre: 'Corona de Aragón',
+    inicio: 1164, fin: 1516,
+    lat: 41.65, lng: -0.88, radioKm: 250,
+    descripcion: 'Confederación de reinos y territorios mediterráneos (Aragón, Cataluña, Valencia, Baleares y posesiones en Italia) bajo un mismo monarca, con fuerte proyección naval y comercial.',
+    wiki: 'Corona_de_Aragón',
+  },
+  {
+    id: 'imperio-otomano',
+    nombre: 'Imperio otomano',
+    inicio: 1299, fin: null,
+    lat: 39.0, lng: 35.0, radioKm: 600,
+    descripcion: 'Fundado por Osmán I en Anatolia, fue creciendo hasta tomar Constantinopla en 1453 y extenderse por los Balcanes, Oriente Próximo y el norte de África.',
+    wiki: 'Imperio_otomano',
   },
 ];
 
@@ -265,5 +306,113 @@ const EVENTOS = [
     lat: 49.16, lng: 5.38,
     descripcion: 'Los tres nietos de Carlomagno dividen el Imperio carolingio en tres reinos, un reparto que trazó, a grandes rasgos, la futura frontera entre Francia y Alemania.',
     wiki: 'Tratado_de_Verdún',
+  },
+  {
+    id: 'cisma-oriente-occidente',
+    nombre: 'Cisma de Oriente y Occidente',
+    tipo: 'hito',
+    anio: 1054,
+    lat: 41.01, lng: 28.98,
+    descripcion: 'La excomunión mutua entre el papa de Roma y el patriarca de Constantinopla formaliza la separación entre la Iglesia católica y la ortodoxa.',
+    wiki: 'Cisma_de_Oriente',
+  },
+  {
+    id: 'primera-cruzada',
+    nombre: 'Primera Cruzada',
+    tipo: 'batalla',
+    anio: 1096,
+    lat: 31.78, lng: 35.22,
+    descripcion: 'Convocada por el papa Urbano II, culmina con la toma de Jerusalén por ejércitos cristianos de Europa occidental y la fundación de varios estados cruzados en Oriente Próximo.',
+    wiki: 'Primera_cruzada',
+  },
+  {
+    id: 'carta-magna',
+    nombre: 'Carta Magna',
+    tipo: 'ley',
+    anio: 1215,
+    lat: 51.44, lng: -0.56,
+    descripcion: 'Los nobles ingleses obligan al rey Juan sin Tierra a firmar este documento en Runnymede, que limitó por primera vez el poder real y sentó bases del derecho constitucional.',
+    wiki: 'Carta_Magna',
+  },
+  {
+    id: 'guerra-cien-anios',
+    nombre: 'Inicio de la Guerra de los Cien Años',
+    tipo: 'batalla',
+    anio: 1337,
+    lat: 48.85, lng: 2.35,
+    descripcion: 'Comienza el largo conflicto dinástico entre los reinos de Francia e Inglaterra por el trono francés, que se extendería, con treguas, durante más de un siglo.',
+    wiki: 'Guerra_de_los_Cien_Años',
+  },
+  {
+    id: 'peste-negra',
+    nombre: 'Peste Negra',
+    tipo: 'hito',
+    anio: 1347,
+    lat: 38.19, lng: 15.55,
+    descripcion: 'La epidemia de peste llega a Europa a través de puertos como Mesina, en Sicilia, y en pocos años mata a una parte enorme de la población del continente.',
+    wiki: 'Peste_negra',
+  },
+  {
+    id: 'cisma-occidente',
+    nombre: 'Cisma de Occidente',
+    tipo: 'hito',
+    anio: 1378,
+    lat: 43.95, lng: 4.81,
+    descripcion: 'Durante cuatro décadas la Iglesia católica tuvo, a la vez, papas rivales en Roma y en Aviñón, lo que debilitó gravemente la autoridad papal.',
+    wiki: 'Cisma_de_Occidente',
+  },
+  {
+    id: 'caida-constantinopla',
+    nombre: 'Caída de Constantinopla',
+    tipo: 'batalla',
+    anio: 1453,
+    lat: 41.01, lng: 28.98,
+    descripcion: 'El sultán otomano Mehmed II toma Constantinopla, poniendo fin a casi mil años del Imperio bizantino y marcando, para buena parte de la historiografía, el cierre simbólico de la Edad Media.',
+    wiki: 'Caída_de_Constantinopla',
+  },
+  {
+    id: 'descubrimiento-america',
+    nombre: 'Llegada de Cristóbal Colón a América',
+    tipo: 'hito',
+    anio: 1492,
+    lat: 24.0, lng: -74.5,
+    descripcion: 'La expedición de Cristóbal Colón, financiada por los Reyes Católicos, llega a una isla del actual Bahamas, iniciando el contacto sostenido entre Europa y América.',
+    wiki: 'Descubrimiento_de_América',
+  },
+  {
+    id: 'tratado-tordesillas',
+    nombre: 'Tratado de Tordesillas',
+    tipo: 'tratado',
+    anio: 1494,
+    lat: 41.50, lng: -5.00,
+    descripcion: 'Castilla y Portugal acuerdan, con mediación papal, repartirse las tierras "por descubrir" fuera de Europa mediante una línea de demarcación en el Atlántico.',
+    wiki: 'Tratado_de_Tordesillas',
+  },
+  {
+    id: 'reforma-protestante',
+    nombre: 'Reforma protestante',
+    tipo: 'hito',
+    anio: 1517,
+    lat: 51.86, lng: 12.65,
+    descripcion: 'Martín Lutero difunde en Wittenberg sus críticas a la Iglesia católica, dando inicio a un movimiento que fracturó la cristiandad occidental en católicos y protestantes.',
+    wiki: 'Reforma_protestante',
+  },
+  {
+    id: 'concilio-trento',
+    nombre: 'Concilio de Trento',
+    tipo: 'concilio',
+    anio: 1545,
+    lat: 46.07, lng: 11.12,
+    descripcion: 'La Iglesia católica se reúne para responder a la Reforma protestante, reafirmar su doctrina y emprender una reforma interna: el núcleo de la Contrarreforma.',
+    wiki: 'Concilio_de_Trento',
+  },
+  {
+    id: 'paz-augsburgo',
+    nombre: 'Paz de Augsburgo',
+    tipo: 'tratado',
+    anio: 1555,
+    lat: 48.37, lng: 10.90,
+    descripcion: 'Acuerdo dentro del Sacro Imperio que permitió a cada príncipe elegir la religión (católica o luterana) de su territorio, poniendo freno temporal a las guerras religiosas alemanas.',
+    wiki: 'Paz_de_Augsburgo',
   },
 ];

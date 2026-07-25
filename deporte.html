@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Modo Deporte de Territorio Nómade: elegí una ciudad y descubrí sus estadios más importantes, con enlaces a Wikipedia.">
+    <title>Modo Deporte | Territorio Nómade</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        html,body{height:100%;overflow:hidden}
+        :root{
+            --bg:#14100b;--bg2:#1e1811;--bg3:#2a2116;
+            --gold:#d4a843;--gold-light:#e8c878;
+            --acento:#f0a83a;--acento-light:#f7c374;
+            --text:#f0e9db;--muted:#a89a80;--border:rgba(212,168,67,.18)
+        }
+        body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;display:flex;flex-direction:column}
+        a{color:inherit}
+
+        header{background:var(--bg2);border-bottom:1px solid var(--border);padding:.9rem 1.8rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;row-gap:.6rem;flex-shrink:0;z-index:700}
+        .nav-logo{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.3rem;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:.6rem;line-height:1.15}
+        .nav-logo i{color:var(--gold)}
+        .nav-logo small{display:block;font-family:'Inter',sans-serif;font-weight:400;font-size:.66rem;color:var(--muted);letter-spacing:.04em}
+        header nav ul{display:flex;gap:1.6rem;list-style:none;font-size:.85rem}
+        header nav a{color:var(--muted);text-decoration:none}
+        header nav a:hover{color:var(--gold-light)}
+        .modo-switcher{display:flex;gap:.4rem;overflow-x:auto;max-width:100%}
+        .modo-tab{display:flex;align-items:center;gap:.45rem;font-size:.78rem;color:var(--muted);text-decoration:none;padding:.45rem .85rem;border-radius:999px;border:1px solid transparent;flex-shrink:0;white-space:nowrap}
+        .modo-tab:hover{color:var(--gold-light)}
+        .modo-tab.active{background:var(--bg3);border-color:var(--border);color:var(--acento-light)}
+
+        #appMain{flex:1;position:relative;overflow:hidden}
+        #mapa{position:absolute;inset:0}
+        .leaflet-div-icon{background:transparent;border:none}
+
+        .poi-pin{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#14100b;font-size:.8rem;border:2px solid rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer}
+
+        .lugares-bar{position:absolute;left:0;right:0;bottom:0;z-index:500;background:linear-gradient(0deg,rgba(20,16,11,.97),rgba(20,16,11,.82));border-top:1px solid var(--border);padding:1rem 1.8rem 1.2rem;backdrop-filter:blur(6px)}
+        .lugares-titulo{text-align:center;font-family:'Cormorant Garamond',serif;font-weight:700;font-size:1.1rem;color:var(--acento-light);margin-bottom:.7rem}
+        .ciudades-wrap{display:flex;gap:.6rem;overflow-x:auto;justify-content:center;flex-wrap:wrap;padding-bottom:.1rem}
+        .ciudad-pill{flex-shrink:0;display:flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;letter-spacing:.02em;color:var(--muted);background:var(--bg3);border:1px solid var(--border);padding:.5rem 1.1rem;border-radius:999px;cursor:pointer;white-space:nowrap}
+        .ciudad-pill:hover{color:var(--acento-light);border-color:var(--acento)}
+        .ciudad-pill.active{background:var(--acento);color:#2b1704;border-color:var(--acento)}
+        .lugares-hint{text-align:center;font-size:.7rem;color:var(--muted);margin-top:.7rem}
+
+        .panel-detalle{position:absolute;top:0;right:0;height:100%;width:400px;max-width:92vw;background:var(--bg2);border-left:1px solid var(--border);z-index:600;transform:translateX(100%);transition:transform .35s ease;padding:1.6rem;overflow-y:auto}
+        .panel-detalle.open{transform:translateX(0)}
+        .panel-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer}
+        .panel-close:hover{color:var(--text)}
+        #panelCiudad{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;color:#2b1704;background:var(--acento);padding:.3rem .7rem;border-radius:999px;margin-bottom:1rem;margin-top:1.4rem}
+        .panel-detalle h2{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;margin-bottom:1.3rem;line-height:1.25}
+        #panelDesc{color:var(--muted);font-size:.95rem;line-height:1.75;margin-bottom:1.7rem}
+        .panel-wiki-link{display:inline-flex;align-items:center;gap:.5rem;color:var(--acento-light);text-decoration:none;font-size:.88rem;border:1px solid var(--border);padding:.7rem 1.1rem;border-radius:8px}
+        .panel-wiki-link:hover{border-color:var(--acento);background:rgba(240,168,58,.08)}
+
+        @media(max-width:720px){
+            header{padding:.8rem 1.2rem}
+            header nav ul{gap:1rem;font-size:.78rem}
+            .lugares-bar{padding:.9rem 1.1rem 1rem}
+            .panel-detalle{width:100%}
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="index.html" class="nav-logo">
+        <i class="fas fa-compass"></i>
+        <span>Territorio Nómade<small>Mapa histórico interactivo</small></span>
+    </a>
+    <nav class="modo-switcher">
+        <a href="index.html" class="modo-tab"><i class="fas fa-landmark"></i> Historia</a>
+        <a href="viaje.html" class="modo-tab"><i class="fas fa-plane"></i> Viaje</a>
+        <a href="deporte.html" class="modo-tab active"><i class="fas fa-futbol"></i> Deporte</a>
+        <a href="naturaleza.html" class="modo-tab"><i class="fas fa-leaf"></i> Naturaleza</a>
+    </nav>
+    <nav>
+        <ul>
+            <li><a href="acerca-de.html">Acerca de</a></li>
+            <li><a href="privacidad.html">Privacidad</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main id="appMain">
+    <div id="mapa"></div>
+
+    <aside class="panel-detalle" id="panelDetalle">
+        <button class="panel-close" id="panelClose"><i class="fas fa-xmark"></i></button>
+        <span id="panelCiudad"></span>
+        <h2 id="panelNombre"></h2>
+        <p id="panelDesc"></p>
+        <a class="panel-wiki-link" id="panelWiki" href="#" target="_blank" rel="noopener">
+            <i class="fab fa-wikipedia-w"></i> Leer más en Wikipedia
+        </a>
+    </aside>
+
+    <div class="lugares-bar">
+        <p class="lugares-titulo">Elegí una ciudad para ver sus estadios</p>
+        <div class="ciudades-wrap" id="ciudadesWrap"></div>
+        <p class="lugares-hint">Hacé clic en cualquier punto del mapa para ver el detalle.</p>
+    </div>
+</main>
+
+<script>
+    const LUGAR_CONFIG = { color: '#f0a83a', icono: 'fa-futbol' };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="assets/js/deporte-data.js"></script>
+<script src="assets/js/lugares.js"></script>
+
+</body>
+</html>

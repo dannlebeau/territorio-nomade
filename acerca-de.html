@@ -23,11 +23,15 @@
             background:radial-gradient(ellipse 900px 500px at 50% -10%,rgba(212,168,67,.1),transparent 60%);
         }
         a{color:var(--gold-light)}
-        nav{position:sticky;top:0;z-index:100;background:rgba(20,16,11,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:1rem 1.8rem;display:flex;align-items:center;justify-content:space-between}
+        nav{position:sticky;top:0;z-index:100;background:rgba(20,16,11,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:1rem 1.8rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;row-gap:.6rem}
         .nav-logo{display:flex;align-items:center;gap:.6rem;text-decoration:none;font-family:'Cormorant Garamond',serif;font-weight:700;color:var(--text);font-size:1.2rem}
         .nav-logo i{color:var(--gold)}
         .back{font-size:.85rem;color:var(--muted);text-decoration:none}
         .back:hover{color:var(--gold-light)}
+        .modo-switcher{display:flex;gap:.4rem;overflow-x:auto;max-width:100%}
+        .modo-tab{display:flex;align-items:center;gap:.45rem;font-size:.78rem;color:var(--muted);text-decoration:none;padding:.4rem .8rem;border-radius:999px;border:1px solid transparent;flex-shrink:0;white-space:nowrap}
+        .modo-tab:hover{color:var(--gold-light)}
+        .modo-tab.active{background:var(--bg3);border-color:var(--border);color:var(--gold-light)}
         main{max-width:820px;margin:0 auto;padding:4rem 2rem 6rem}
         .eyebrow{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-light);border:1px solid var(--border);border-radius:999px;padding:.4rem 1rem;margin-bottom:1.6rem}
         h1{font-family:'Cormorant Garamond',serif;font-size:clamp(1.9rem,4vw,2.6rem);font-weight:700;margin-bottom:1.4rem}
@@ -51,6 +55,12 @@
 
 <nav>
     <a href="index.html" class="nav-logo"><i class="fas fa-compass"></i> Territorio Nómade</a>
+    <div class="modo-switcher">
+        <a href="index.html" class="modo-tab"><i class="fas fa-landmark"></i> Historia</a>
+        <a href="viaje.html" class="modo-tab"><i class="fas fa-plane"></i> Viaje</a>
+        <a href="deporte.html" class="modo-tab"><i class="fas fa-futbol"></i> Deporte</a>
+        <a href="naturaleza.html" class="modo-tab"><i class="fas fa-leaf"></i> Naturaleza</a>
+    </div>
     <a href="index.html" class="back"><i class="fas fa-arrow-left"></i> Volver al mapa</a>
 </nav>
 
@@ -58,10 +68,13 @@
     <span class="eyebrow">Cómo está hecho</span>
     <h1>Un mapa para explorar, no un atlas histórico certificado</h1>
     <p>
-        Territorio Nómade es un mapa interactivo para recorrer la historia antigua y
-        altomedieval del Viejo Mundo (Europa, el norte de África y Oriente Próximo), moviendo
-        una línea de tiempo que va revelando imperios, civilizaciones y hechos puntuales a
-        medida que avanza.
+        Territorio Nómade tiene varios modos. El <strong>Modo Historia</strong> es un mapa
+        interactivo para recorrer la historia del Viejo Mundo (Europa, el norte de África y
+        Oriente Próximo), moviendo una línea de tiempo que va revelando imperios, civilizaciones
+        y hechos puntuales a medida que avanza. Los modos <strong>Viaje</strong>,
+        <strong>Deporte</strong> y <strong>Naturaleza</strong> funcionan distinto: en vez de
+        moverte en el tiempo, elegís una ciudad y el mapa te muestra sus puntos de interés
+        (lugares para visitar, estadios, o espacios naturales, según el modo).
     </p>
 
     <h2>Qué tan precisas son las fronteras que ves</h2>
@@ -85,7 +98,7 @@
         sitio es un punto de partida para explorar, no una fuente primaria.
     </p>
 
-    <h2>Qué tipos de eventos incluye</h2>
+    <h2>Qué tipos de eventos incluye el Modo Historia</h2>
     <div class="tipo-grid">
         <div class="tipo-chip"><span class="dot" style="background:#8b5cf6"></span> Imperios / civilizaciones</div>
         <div class="tipo-chip"><span class="dot" style="background:#d4a843"></span> Concilios</div>
@@ -96,20 +109,46 @@
         <div class="tipo-chip"><span class="dot" style="background:#a89a80"></span> Otros hitos</div>
     </div>
 
+    <h2>Las cuatro grandes categorías de la línea de tiempo</h2>
+    <p>
+        En vez de una barra larga con muchas marcas finas, la línea de tiempo se organiza en
+        cuatro grandes períodos, que agrupan todo lo demás: <strong>Antigüedad</strong>
+        (3500 a.C.–475 d.C.), <strong>Alta Edad Media</strong> (476–1000), <strong>Baja Edad
+        Media</strong> (1001–1453) y <strong>Renacimiento</strong> (1454–1600). Tocar cualquiera
+        de esas categorías salta directo a su inicio; las flechas de avanzar/retroceder saltan
+        al próximo hecho puntual, sin importar la categoría.
+    </p>
+
     <h2>Qué cubre esta primera versión (y qué no, todavía)</h2>
     <p>
-        El recorrido actual va desde las primeras ciudades sumerias (~3500 a.C.) hasta el
-        Tratado de Verdún (843 d.C.), con 12 imperios/civilizaciones y 17 eventos puntuales
-        (concilios, edictos, tratados, batallas, leyes e hitos). Es un arco con principio y
-        fin narrativo real, pero es un punto de partida, no la historia completa: todavía no
-        incluye, por ejemplo, América, el sur y este de Asia, el África subsahariana, ni nada
-        posterior al siglo IX.
+        El Modo Historia va desde las primeras ciudades sumerias (~3500 a.C.) hasta mediados
+        del Renacimiento (Paz de Augsburgo, 1555, dentro del rango hasta 1600), con 16
+        imperios/civilizaciones y 29 eventos puntuales (concilios, edictos, tratados, batallas,
+        leyes e hitos). Es un arco con principio y fin narrativo real, pero es un punto de
+        partida, no la historia completa: todavía no incluye, por ejemplo, América antes de
+        1492, el sur y este de Asia, el África subsahariana, ni nada posterior al siglo XVI.
     </p>
     <p>
         Ampliar el mapa es cuestión de agregar entradas a
         <code>assets/js/eventos.js</code>: cada imperio o evento nuevo necesita coordenadas,
         años, una descripción y un enlace de Wikipedia verificado. No hace falta tocar el
         HTML ni el resto del código.
+    </p>
+
+    <h2>Modos Viaje, Deporte y Naturaleza</h2>
+    <p>
+        Estos tres modos comparten la misma lógica: elegís una ciudad de la lista y el mapa
+        se centra ahí, mostrando marcadores con lugares de interés general (Viaje), estadios
+        (Deporte) o parques y espacios naturales (Naturaleza). Cada uno tiene su propio archivo
+        de datos (<code>assets/js/viaje-data.js</code>, <code>deporte-data.js</code>,
+        <code>naturaleza-data.js</code>), con la misma exigencia de coordenadas reales y
+        enlaces de Wikipedia verificados que el Modo Historia.
+    </p>
+    <p>
+        Esta primera versión cubre deliberadamente pocas ciudades (Sevilla y Santiago de
+        Chile), para que cada dato esté verificado en vez de intentar cubrir muchas ciudades
+        de una vez. Agregar una ciudad nueva es agregar una entrada más a cada archivo de
+        datos correspondiente.
     </p>
 
     <div class="note-box">

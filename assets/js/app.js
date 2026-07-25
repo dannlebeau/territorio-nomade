@@ -4,7 +4,7 @@
 // "niebla" cubre lo que todavía no corresponde al año seleccionado.
 
 const ANIO_MIN = -3500;
-const ANIO_MAX = 900;
+const ANIO_MAX = 1600;
 
 const TIPO_META = {
   imperio: { label: 'Imperio / civilización', color: '#8b5cf6', icon: 'fa-chess-rook' },
@@ -16,20 +16,11 @@ const TIPO_META = {
   batalla: { label: 'Batalla', color: '#e35b5b', icon: 'fa-shield-halved' },
 };
 
-const ERAS = [
-  { anio: -3500, label: 'Sumeria' },
-  { anio: -2334, label: 'Acad' },
-  { anio: -550, label: 'Persia' },
-  { anio: -27, label: 'Imp. Romano' },
-  { anio: 395, label: 'División' },
-  { anio: 476, label: 'Caída de Roma' },
-  { anio: 800, label: 'Carlomagno' },
-];
-
 const FOG_OUTER = [[-15, -25], [70, -25], [70, 75], [-15, 75]];
 
-let map, capaMarcadores, capaNiebla, reproduciendo = null;
+let map, capaMarcadores, capaNiebla;
 let anioActual = ANIO_MIN;
+let puntosClaveCache = null;
 
 function formatAnio(anio) {
   return anio < 0 ? `${Math.abs(anio).toLocaleString('es-CL')} a.C.` : `${anio.toLocaleString('es-CL')} d.C.`;
@@ -58,6 +49,31 @@ function territoriosActivos(anio) {
 
 function eventosRevelados(anio) {
   return EVENTOS.filter((e) => e.anio <= anio);
+}
+
+// Años "de interés" (donde pasa algo: un evento, o el inicio/fin de un territorio),
+// para que avanzar/retroceder salten directo al próximo hecho en vez de año en año.
+function puntosClave() {
+  if (!puntosClaveCache) {
+    const anios = new Set();
+    EVENTOS.forEach((e) => anios.add(e.anio));
+    TERRITORIOS.forEach((t) => {
+      anios.add(t.inicio);
+      if (t.fin !== null) anios.add(t.fin);
+    });
+    puntosClaveCache = [...anios].sort((a, b) => a - b);
+  }
+  return puntosClaveCache;
+}
+
+function avanzar() {
+  const siguiente = puntosClave().find((a) => a > anioActual);
+  irAAnio(siguiente !== undefined ? siguiente : ANIO_MAX);
+}
+
+function retroceder() {
+  const anteriores = puntosClave().filter((a) => a < anioActual);
+  irAAnio(anteriores.length ? anteriores[anteriores.length - 1] : ANIO_MIN);
 }
 
 function actualizarNiebla() {
@@ -109,7 +125,9 @@ function renderMarcadores() {
 
 function actualizarUI() {
   document.getElementById('anioLabel').textContent = formatAnio(anioActual);
-  document.getElementById('timelineRange').value = anioActual;
+  document.getElementById('prevBtn').disabled = anioActual <= ANIO_MIN;
+  document.getElementById('nextBtn').disabled = anioActual >= ANIO_MAX;
+  actualizarCategoriaActiva();
   renderMarcadores();
   actualizarNiebla();
 }
@@ -149,28 +167,6 @@ function cerrarPanel() {
   document.getElementById('panelDetalle').classList.remove('open');
 }
 
-// ---- Reproducción automática ----
-
-function toggleReproducir() {
-  const btn = document.getElementById('playBtn');
-  if (reproduciendo) {
-    clearInterval(reproduciendo);
-    reproduciendo = null;
-    btn.innerHTML = '<i class="fas fa-play"></i>';
-    return;
-  }
-  btn.innerHTML = '<i class="fas fa-pause"></i>';
-  reproduciendo = setInterval(() => {
-    if (anioActual >= ANIO_MAX) {
-      clearInterval(reproduciendo);
-      reproduciendo = null;
-      btn.innerHTML = '<i class="fas fa-play"></i>';
-      return;
-    }
-    irAAnio(anioActual + 12);
-  }, 90);
-}
-
 // ---- Arranque ----
 
 function initMapa() {
@@ -193,28 +189,27 @@ function initMapa() {
   capaMarcadores = L.layerGroup().addTo(map);
 }
 
-function initEras() {
-  const wrap = document.getElementById('erasWrap');
-  wrap.innerHTML = ERAS.map((e) => {
-    const pct = ((e.anio - ANIO_MIN) / (ANIO_MAX - ANIO_MIN)) * 100;
-    return `<span class="era-tick" style="left:${pct}%" data-anio="${e.anio}">${escapeHtml(e.label)}</span>`;
-  }).join('');
-  wrap.querySelectorAll('.era-tick').forEach((el) => {
+function initCategorias() {
+  const wrap = document.getElementById('categoriasWrap');
+  wrap.innerHTML = CATEGORIAS.map((c) => `<button class="categoria-pill" data-anio="${c.inicio}">${escapeHtml(c.label)}</button>`).join('');
+  wrap.querySelectorAll('.categoria-pill').forEach((el) => {
     el.addEventListener('click', () => irAAnio(Number(el.dataset.anio)));
+  });
+}
+
+function actualizarCategoriaActiva() {
+  const actual = CATEGORIAS.find((c) => c.inicio <= anioActual && anioActual <= c.fin) || CATEGORIAS[0];
+  document.querySelectorAll('.categoria-pill').forEach((el) => {
+    el.classList.toggle('active', Number(el.dataset.anio) === actual.inicio);
   });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   initMapa();
-  initEras();
+  initCategorias();
 
-  const range = document.getElementById('timelineRange');
-  range.min = ANIO_MIN;
-  range.max = ANIO_MAX;
-  range.value = ANIO_MIN;
-  range.addEventListener('input', (e) => irAAnio(Number(e.target.value)));
-
-  document.getElementById('playBtn').addEventListener('click', toggleReproducir);
+  document.getElementById('prevBtn').addEventListener('click', retroceder);
+  document.getElementById('nextBtn').addEventListener('click', avanzar);
   document.getElementById('panelClose').addEventListener('click', cerrarPanel);
 
   irAAnio(ANIO_MIN);
