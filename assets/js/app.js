@@ -179,10 +179,11 @@ function initMapa() {
     maxBounds: [[-40, -60], [75, 110]],
   });
 
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: 'abcd',
+  // Gris claro de Esri sin rótulos: CARTO ahora exige API key. Esri sirve hasta el zoom 16.
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    attribution: '&copy; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     maxZoom: 19,
+    maxNativeZoom: 16,
   }).addTo(map);
 
   map.attributionControl.setPosition('topright');

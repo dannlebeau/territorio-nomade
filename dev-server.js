@@ -1,5 +1,5 @@
 // Servidor de desarrollo LOCAL: solo sirve los archivos estáticos. No hay backend ni función
-// serverless: el mapa consulta directo, desde el navegador, las teselas de CARTO/OpenStreetMap
+// serverless: el mapa consulta directo, desde el navegador, las teselas de Esri
 // y (al hacer clic en "Leer más") la Wikipedia en español.
 //
 // Uso: node dev-server.js, luego abrir http://localhost:3000

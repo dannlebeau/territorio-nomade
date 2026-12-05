@@ -60,10 +60,16 @@ function initCiudades() {
 
 function initMapaLugares() {
   mapaLugares = L.map('mapa', { zoomControl: true, worldCopyJump: false });
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: 'abcd',
+  // Gris oscuro de Esri con rótulos: CARTO ahora exige API key. Esri sirve hasta el zoom 16.
+  const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas';
+  L.tileLayer(`${esri}/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
+    attribution: '&copy; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     maxZoom: 19,
+    maxNativeZoom: 16,
+  }).addTo(mapaLugares);
+  L.tileLayer(`${esri}/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, {
+    maxZoom: 19,
+    maxNativeZoom: 16,
   }).addTo(mapaLugares);
   mapaLugares.attributionControl.setPosition('topright');
   capaPois = L.layerGroup().addTo(mapaLugares);

@@ -31,7 +31,7 @@ Sitio 100% estático (HTML + CSS inline + JS vanilla), sin backend ni base de da
 
 ## Modo Historia: cómo funciona el mapa
 
-- **Mapa base**: [Leaflet](https://leafletjs.com/) sobre teselas gratuitas de CARTO/OpenStreetMap,
+- **Mapa base**: [Leaflet](https://leafletjs.com/) sobre teselas gratuitas de Esri (gris claro y gris oscuro, con datos de OpenStreetMap),
   con un filtro CSS (sepia, bajo contraste) para que se vea como un mapa antiguo. Es geografía
   **moderna** usada solo como referencia visual, no un mapa histórico real (ver "Qué tan
   precisas son las fronteras" en `acerca-de.html`).
@@ -90,7 +90,7 @@ node dev-server.js
 ```
 
 Abre `http://localhost:3000`. El mapa necesita conexión a internet (para las teselas de
-CARTO/OpenStreetMap); también funciona con cualquier otro servidor estático (`npx serve .`).
+Esri); también funciona con cualquier otro servidor estático (`npx serve .`).
 
 ## Pendiente
 
